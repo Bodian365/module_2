@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const analyzeBtn = document.getElementById("analyzeBtn");
   const downloadBtn = document.getElementById("downloadBtn");
   const statusDiv = document.getElementById("status");
+  const downloadJsonBtn = document.getElementById("downloadJsonBtn");
 
   // Змінні для зберігання стану графіка та проаналізованих даних
   let chartInstance = null;
@@ -26,6 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Оновлення статусу інтерфейсу перед початком запиту
     showStatus("Йде аналіз даних. Зачекайте...", "");
     downloadBtn.disabled = true;
+    downloadJsonBtn.disabled = true;
 
     try {
       // Відправка POST-запиту до API для аналізу файлу
@@ -59,6 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       // Розблокування кнопки для завантаження звіту
       downloadBtn.disabled = false;
+      downloadJsonBtn.disabled = false;
     } catch (error) {
       // Виведення повідомлення про помилку, якщо щось пішло не так
       showStatus(`Помилка: ${error.message}`, "error");
@@ -96,6 +99,29 @@ document.addEventListener("DOMContentLoaded", () => {
     a.download = "anomaly_report.csv"; // Назва файлу при завантаженні
 
     // Додавання посилання в DOM, клік по ньому та видалення
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  // Додавання обробника події (встав це в середину DOMContentLoaded)
+  downloadJsonBtn.addEventListener("click", () => {
+    if (!analyzedData) return;
+
+    const anomalies = analyzedData.filter((d) => d.is_anomaly);
+    if (anomalies.length === 0) {
+      alert("Аномалій не знайдено, звіт порожній.");
+      return;
+    }
+
+    // Конвертація даних у формат JSON
+    const jsonContent = JSON.stringify(anomalies, null, 2);
+    const blob = new Blob([jsonContent], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "anomaly_report.json";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
